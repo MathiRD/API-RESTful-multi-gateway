@@ -1,0 +1,47 @@
+version: '3.9'
+
+services:
+  app:
+    build: .
+    container_name: multigateways_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - mysql
+      - gateways-mock
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: multigateways
+      DB_USERNAME: multigateways
+      DB_PASSWORD: secret
+
+  mysql:
+    image: mysql:8.0
+    container_name: multigateways_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: multigateways
+      MYSQL_USER: multigateways
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3306:3306"
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  gateways-mock:
+    image: matheusprotzen/gateways-mock
+    container_name: multigateways_gateways_mock
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+    environment:
+      REMOVE_AUTH: "false"
+
+volumes:
+  dbdata:
